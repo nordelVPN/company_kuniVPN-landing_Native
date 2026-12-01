@@ -53,7 +53,7 @@ function initPortalSdkBridge() {
       if (!sdkFactory.isSiteInWishlistMode(currentSiteConfig)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      sdkFactory.openWishlistBot(currentSiteConfig, {
+      sdk.openWishlistBot(currentSiteConfig, {
         planCode: planCode,
         language: sdkFactory.getCurrentSiteLanguage()
       });
@@ -63,7 +63,7 @@ function initPortalSdkBridge() {
     e.stopImmediatePropagation();
     siteConfigPromise.then(function (cfg) {
       if (sdkFactory.isSiteInWishlistMode(cfg)) {
-        sdkFactory.openWishlistBot(cfg, {
+        sdk.openWishlistBot(cfg, {
           planCode: planCode,
           language: sdkFactory.getCurrentSiteLanguage()
         });
@@ -558,6 +558,7 @@ function initPortalSdkBridge() {
       var subRes = all[1];
       var billRes = all[2];
       var siteCfg = all[3];
+      if (me && me.client) sdkFactory.mountAccountPromo(sdk, document, siteCfg);
       var serversAllowed = sdkFactory.isSiteServersEnabled(siteCfg);
       sdkFactory.revealAuthGate();
       if (me && me.client) {
@@ -636,7 +637,7 @@ function initPortalSdkBridge() {
           window.__kuniAccountTabs.refresh();
         }
         var waitlistHost = document.querySelector('.account-content') || vpnPanel;
-        sdkFactory.mountAccountWaitlistCard(waitlistHost, siteCfg, { prepend: true, className: 'card' });
+        sdkFactory.mountAccountWaitlistCard(waitlistHost, siteCfg, { sdk, prepend: true, className: 'card' });
         return;
       }
       if (tabVpn) tabVpn.hidden = false;
