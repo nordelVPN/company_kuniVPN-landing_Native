@@ -93,6 +93,6 @@ function handleUpdate(array $update, string $token): void {
     saveUser(getenv('WISHLIST_FILE') ?: __DIR__ . '/data/wishlist.json', $message['from']);
     telegram($token, 'sendMessage', [
         'chat_id' => $message['chat']['id'],
-        'text' => 'Здравствуйте, мы ещё не запустили наше приложение kuniVPN, но Вы добавлены в вишлист! Мы будем держать Вас в курсе!',
+        'text' => 'You are on the kuniVPN waitlist. We will let you know here when the app launches.',
     ]);
 }

@@ -2,8 +2,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const dictionaries = require('../src/data/locales.json');
+const interfaceLocales = require('../src/data/interface-locales.json');
 const expectedLanguages = ['bg', 'de', 'en', 'hr', 'hu', 'lt', 'pl', 'ro', 'ru', 'sk', 'sr', 'tr', 'uk'];
 assert.deepEqual(Object.keys(dictionaries).sort(), expectedLanguages);
+assert.deepEqual(Object.keys(interfaceLocales).sort(), expectedLanguages);
+for (const language of expectedLanguages) {
+ assert.deepEqual(Object.keys(interfaceLocales[language]), Object.keys(interfaceLocales.en));
+ assert.ok(Object.values(interfaceLocales[language]).every((value) => value.trim()));
+}
 const enKeys = Object.keys(dictionaries.en).sort();
 for (const lang of expectedLanguages) {
  assert.deepEqual(Object.keys(dictionaries[lang]).sort(), enKeys, 'Key mismatch for ' + lang);
@@ -28,10 +34,10 @@ for (const saved of [null, 'ru', 'pl', 'de', 'uk', 'en', 'unknown', 'blocked']) 
  const select = {value:'en',replaceChildren:()=>{options.length=0;},appendChild:node=>{options.push(node);},addEventListener:(name,handler)=>{handlers[name]=handler;}};
  const events = [];
  let stored = saved;
- const document = {documentElement:{lang:''},createElement:tag=>({tag}),querySelectorAll:selector=>selector==='[data-language-select]'?[select]:[element],dispatchEvent:event=>events.push(event)};
+ const document = {documentElement:{lang:'',hasAttribute:()=>false},createElement:tag=>({tag}),querySelectorAll:selector=>selector==='[data-language-select]'?[select]:[element],dispatchEvent:event=>events.push(event)};
  const localStorage = {getItem:()=>{if(saved==='blocked')throw Error('blocked');return stored;},setItem:(key,value)=>{assert.equal(key,'kunivpn-language');if(saved==='blocked')throw Error('blocked');stored=value;}};
  const module = {exports:{}};
- vm.runInNewContext(source,{require:()=>dictionaries,module,document,localStorage,window:{CustomEvent:class {constructor(type,options){this.type=type;this.detail=options.detail;}}}});
+ vm.runInNewContext(source,{require:(id)=>id.endsWith('interface-locales.json') ? interfaceLocales : id.endsWith('locales.json') ? dictionaries : ()=>{},module,document,window:{localStorage,CustomEvent:class {constructor(type,options){this.type=type;this.detail=options.detail;}}}});
  module.exports.init();
  assert.equal(options.length, expectedLanguages.length);
  assert.deepEqual(options.map(o=>o.value).sort(), expectedLanguages);
@@ -46,6 +52,8 @@ for (const saved of [null, 'ru', 'pl', 'de', 'uk', 'en', 'unknown', 'blocked']) 
   assert.equal(attributes.content,dictionaries[language]['Главная · kuniVPN']);
   if(saved!=='blocked')assert.equal(stored,language);
   assert.equal(events.at(-1).detail.language,language);
+  assert.equal(module.exports.t('Zero-Logs Commitment'), interfaceLocales[language]['Zero-Logs Commitment']);
+  assert.equal(module.exports.t('Reset link expired. Request a new link.'), interfaceLocales[language]['Reset link expired. Request a new link.']);
  }
  module.exports.setLanguage('invalid');
  assert.equal(document.documentElement.lang,'en');

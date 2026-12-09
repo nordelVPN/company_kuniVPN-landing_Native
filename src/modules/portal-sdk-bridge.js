@@ -18,60 +18,7 @@ function initPortalSdkBridge() {
     { plan_code: 'yearly', name: '12 Months', price_minor: 5500 }
   ];
   var cachedPlans = KUNI_DEFAULT_PLANS.slice();
-  var currentSiteConfig = null;
-  var cachedClientEmail = '';
-  function syncKuniWishlistBotUrls(cfg) {
-    if (!cfg || !sdkFactory.isSiteInWishlistMode(cfg)) return;
-    var lang = sdkFactory.getCurrentSiteLanguage();
-    document.querySelectorAll('[data-open-checkout]').forEach(function (el) {
-      var planCode = el.getAttribute('data-open-checkout') || '';
-      var botUrl = sdkFactory.buildWishlistBotUrl(cfg, { planCode: planCode, language: lang });
-      el.setAttribute('data-wishlist-bot-url', botUrl);
-      if (el.tagName === 'A') el.setAttribute('href', botUrl);
-    });
-  }
-  siteConfigPromise.then(function (cfg) {
-    currentSiteConfig = cfg;
-  sdkFactory.syncAccountNavLinks(sdk);
-    var isWishlist = sdkFactory.isSiteInWishlistMode(cfg);
-    document.documentElement.dataset.launchMode = isWishlist ? 'wishlist_only' : 'live';
-    if (isWishlist) {
-      var openDlg = document.querySelector('dialog[data-checkout], #checkout-dialog, #checkout');
-      if (openDlg && openDlg.open) openDlg.close();
-      syncKuniWishlistBotUrls(cfg);
-    }
-  });
-  document.addEventListener('languagechange', function () {
-    if (currentSiteConfig) syncKuniWishlistBotUrls(currentSiteConfig);
-  });
-
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest && e.target.closest('[data-open-checkout]');
-    if (!btn) return;
-    var planCode = btn.getAttribute('data-open-checkout') || '';
-    if (currentSiteConfig) {
-      if (!sdkFactory.isSiteInWishlistMode(currentSiteConfig)) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      sdk.openWishlistBot(currentSiteConfig, {
-        planCode: planCode,
-        language: sdkFactory.getCurrentSiteLanguage()
-      });
-      return;
-    }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    siteConfigPromise.then(function (cfg) {
-      if (sdkFactory.isSiteInWishlistMode(cfg)) {
-        sdk.openWishlistBot(cfg, {
-          planCode: planCode,
-          language: sdkFactory.getCurrentSiteLanguage()
-        });
-      } else {
-        btn.click();
-      }
-    });
-  }, true);
+  siteConfigPromise.then(function () { sdkFactory.syncAccountNavLinks(sdk); });
 
   function findKuniPlan(code) {
     var clean = String(code || '').trim();
@@ -335,10 +282,8 @@ function initPortalSdkBridge() {
     var syncKuniDialogLabels = function () {
       var ui = sdkFactory.getWishlistUiText();
       var regBtn = checkoutForm.querySelector('[data-plan-action="register"]');
-      var wishBtn = checkoutForm.querySelector('[data-plan-action="wishlist"]');
       var tgBtn = checkoutForm.querySelector('[data-plan-dialog-tg]');
       if (regBtn) regBtn.textContent = ui.registerBtn;
-      if (wishBtn) wishBtn.textContent = ui.wishlistBtn;
       if (tgBtn) tgBtn.textContent = ui.telegramBtn;
     };
     syncKuniDialogLabels();
@@ -350,8 +295,6 @@ function initPortalSdkBridge() {
         sdkFactory.clearFieldErrors(checkoutForm);
         var msgEl = checkoutForm.querySelector('[data-form-message], [data-portal-status]');
         if (msgEl) sdkFactory.clearPortalStatus(msgEl);
-        var tgLink = checkoutForm.querySelector('[data-plan-dialog-tg]');
-        if (tgLink) tgLink.hidden = true;
         var emailInput = checkoutForm.querySelector('input[type="email"]');
         if (emailInput && !emailInput.value && sdk.isAuthenticated()) {
           if (cachedClientEmail) {
@@ -368,14 +311,13 @@ function initPortalSdkBridge() {
       }
     });
 
-    var submitKuniPlanDialog = function (intent, triggerBtn) {
+    var submitKuniPlanDialog = function () {
       sdkFactory.clearFieldErrors(checkoutForm);
       var ui = sdkFactory.getWishlistUiText();
       var emailInput = checkoutForm.querySelector('input[type="email"]');
       var emailKey = (emailInput && emailInput.name) || 'checkout-email';
       var emailVal = emailInput ? emailInput.value.trim() : '';
       var msgEl = checkoutForm.querySelector('[data-form-message], [data-portal-status]');
-      var tgLink = checkoutForm.querySelector('[data-plan-dialog-tg]');
 
       if (!isValidEmail(emailVal)) {
         var errMsg = ui.emailInvalid || uiMsg().invalidEmail;
@@ -386,61 +328,20 @@ function initPortalSdkBridge() {
 
       var planInput = checkoutDialog.querySelector('#checkout-plan, [data-plan]');
       var plan = findKuniPlan(planInput ? planInput.value : 'quarterly');
-      var source = intent === 'register' ? 'plan_dialog_register' : 'plan_dialog_wishlist';
-      var meta = {
-        intent: intent,
-        source_page: 'index',
-        plan_name: plan.name,
-        price_minor: plan.price_minor,
-        currency: 'EUR'
-      };
-
-      if (intent === 'register') {
-        sdkFactory.withFormBusy(checkoutForm, triggerBtn, function () {
-          var timeout = new Promise(function (resolve) { window.setTimeout(resolve, 1500); });
-          return Promise.race([
-            sdk.joinWishlist({ email: emailVal, planCode: plan.plan_code, source: source, meta: meta }).catch(function () { return null; }),
-            timeout
-          ]).then(function () {
-            if (sdk.isAuthenticated()) {
-              window.location.href = './account.html?plan=' + encodeURIComponent(plan.plan_code);
-              return;
-            }
-            sdk.savePlanSelectionHandoff({ email: emailVal, planCode: plan.plan_code });
-            window.location.href = './create-account.html?plan=' + encodeURIComponent(plan.plan_code);
-          });
-        }, { loadingText: ui.submitting });
+      if (sdk.isAuthenticated()) {
+        window.location.href = './account.html?plan=' + encodeURIComponent(plan.plan_code);
         return;
       }
-
-      setStatus(msgEl, ui.submitting, 'loading', { scroll: false });
-      sdkFactory.withFormBusy(checkoutForm, triggerBtn, function () {
-        return sdk.joinWishlist({
-          email: emailVal,
-          planCode: plan.plan_code,
-          source: source,
-          meta: meta
-        }).then(function (res) {
-          var msg = (res && res.already_registered) ? (ui.planUpdated || ui.successExisting) : ui.successNew;
-          setStatus(msgEl, msg, (res && res.already_registered) ? 'info' : 'success', { scroll: false });
-          if (tgLink && currentSiteConfig && currentSiteConfig.wishlist_bot_url) {
-            tgLink.href = currentSiteConfig.wishlist_bot_url;
-            tgLink.hidden = false;
-          }
-        }).catch(function (err) {
-          setStatus(msgEl, sdkFactory.formatPortalApiError(err, ui.errorGeneric), 'error', { scroll: false });
-        });
-      }, { loadingText: ui.submitting });
+      sdk.savePlanSelectionHandoff({ email: emailVal, planCode: plan.plan_code });
+      window.location.href = './create-account.html?plan=' + encodeURIComponent(plan.plan_code);
     };
 
     var regAction = checkoutForm.querySelector('[data-plan-action="register"]');
-    var wishAction = checkoutForm.querySelector('[data-plan-action="wishlist"]');
-    if (regAction) regAction.addEventListener('click', function () { submitKuniPlanDialog('register', regAction); });
-    if (wishAction) wishAction.addEventListener('click', function () { submitKuniPlanDialog('wishlist', wishAction); });
+    if (regAction) regAction.addEventListener('click', function () { submitKuniPlanDialog(); });
     checkoutForm.addEventListener('submit', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      submitKuniPlanDialog('register', regAction || wishAction);
+      submitKuniPlanDialog();
     }, true);
   }
 
@@ -555,6 +456,7 @@ function initPortalSdkBridge() {
       return Promise.all([sdk.getMe(), sdk.getSubscription(), Promise.resolve({ payments: [] }), siteConfigPromise]);
     }).then(function (all) {
       var me = all[0];
+      sdkFactory.showAccountSelectedPlan(document.querySelector('.account-content') || vpnPanel, me.selected_plan);
       var subRes = all[1];
       var billRes = all[2];
       var siteCfg = all[3];
@@ -636,8 +538,6 @@ function initPortalSdkBridge() {
         if (window.__kuniAccountTabs && typeof window.__kuniAccountTabs.refresh === 'function') {
           window.__kuniAccountTabs.refresh();
         }
-        var waitlistHost = document.querySelector('.account-content') || vpnPanel;
-        sdkFactory.mountAccountWaitlistCard(waitlistHost, siteCfg, { sdk, prepend: true, className: 'card' });
         return;
       }
       if (tabVpn) tabVpn.hidden = false;

@@ -1,1 +1,11 @@
-<div class="platform-line"><span data-i18n="Available for">{{t "Available for"}}</span>{{#each platforms}}<img src="{{asset icon}}" alt="{{name}}" width="30" height="30">{{/each}}</div>
+<div class="platform-line">
+  <span data-i18n="Available for">{{t "Available for"}}</span>
+  <ul class="platform-line__list" role="list">
+    {{#each platforms}}
+      <li class="platform-line__item">
+        <img src="{{asset icon}}" alt="" width="30" height="30">
+        <span>{{name}}</span>
+      </li>
+    {{/each}}
+  </ul>
+</div>

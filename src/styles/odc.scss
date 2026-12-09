@@ -30,7 +30,9 @@ h1,h2,h3{font-weight:850;letter-spacing:-.055em}
 .eyebrow{font-size:18px;letter-spacing:4px;color:var(--paper)}
 #features .eyebrow::before,#security .eyebrow::before{content:"/// ";color:var(--accent)}
 .cta-row{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-block:24px}
-.platform-line{display:flex;flex-wrap:wrap;align-items:center;gap:20px;font-size:16px;margin-block:24px;color:var(--paper)}
+.platform-line{display:grid;gap:10px;font-size:16px;margin-block:24px;color:var(--paper)}
+.platform-line__list{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none}
+.platform-line__item{display:grid;justify-items:center;gap:4px;min-inline-size:58px;font-size:13px;font-weight:700;line-height:1.3}
 .platform-line img{width:30px;height:30px;object-fit:contain}
 .benefit-dark{background:var(--bg);border-block:1px solid #3c342a;padding-block:32px}
 .benefits{gap:28px}
@@ -123,6 +125,20 @@ h1,h2,h3{font-weight:850;letter-spacing:-.055em}
 .auth-page .field{margin-bottom:20px}
 .password>[data-password]:has([data-password-label]){min-width:48px;width:48px;padding:10px}
 .password>[data-password] .ui-icon{width:24px;height:24px;color:var(--paper)}
+.auth-page .form-card .signup-line {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.auth-page .form-card .signup-line > p {
+  margin: 0;
+}
+
+.auth-page .form-card > .button {
+  margin-top: 16px;
+}
+
 .signup-line{text-align:center}
 .dialog-shell{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)}
 dialog{width:min(1400px,calc(100% - 32px));background:var(--bg)}
@@ -175,7 +191,7 @@ dialog{width:min(1400px,calc(100% - 32px));background:var(--bg)}
  .wrap{padding-inline:18px}.header-inner{padding-block:10px}.header .brand img{width:130px;height:44px}.header .header-actions{width:100%;order:4}.header .button{font-size:14px}
  #home .home-scene{padding-bottom:50px}#home h1{font-size:clamp(42px,10vw,52px)}
  .button.large{width:100%;min-height:66px;font-size:20px;padding:16px 12px}.button{font-size:17px;min-height:56px;padding:14px 18px}
- .cta-row{gap:12px}.cta-row>.button{width:100%}.platform-line{gap:14px;font-size:14px}.platform-line img{width:24px;height:24px}
+ .cta-row{gap:12px}.cta-row>.button{width:100%}.platform-line{font-size:14px}.platform-line__list{gap:8px}.platform-line img{width:24px;height:24px}
  .benefits{grid-template-columns:1fr;gap:24px}.benefits article{padding:0;border:0}.benefit-strip .benefits article{grid-template-columns:48px 1fr}.benefits article>.ui-icon{width:48px;height:48px}.benefits h3{font-size:21px!important}
  #features .everyday{gap:24px}#features .everyday h3{font-size:36px}
  .platform-grid,.topic-grid,.plans{grid-template-columns:1fr}

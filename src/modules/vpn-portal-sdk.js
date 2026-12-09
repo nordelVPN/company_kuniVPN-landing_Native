@@ -766,6 +766,7 @@ class VpnPortalSDK {
 
     const state = this._readDemoState();
     state.client.email = cleanEmail;
+    state.selected_plan = cleanPlan ? { plan_code: cleanPlan } : null;
     state.client.display_name = display_name ? String(display_name).trim() : cleanEmail.split('@')[0];
     this._writeDemoState(state);
     const token = `demo_token_${Date.now()}`;
@@ -850,7 +851,7 @@ class VpnPortalSDK {
 
     this._requireDemoAuth();
     const state = this._readDemoState();
-    return { client: state.client, subscription: state.subscription };
+    return { client: state.client, subscription: state.subscription, selected_plan: state.selected_plan ?? null };
   }
 
   async updateProfile({ display_name }) {
@@ -2213,6 +2214,7 @@ const GUEST_AUTH_HREF_RE = /(?:^|\/|\.\/)(?:login|create-account|forgot-password
 function guardGuestAuthPages(sdk) {
   if (typeof window === 'undefined' || !window.location || !sdk) return false;
   if (!sdk.isAuthenticated() || sdk.mode !== 'live') return false;
+  if (typeof document !== 'undefined' && document.querySelector('[data-preregistration]')) return false;
 
   const pathname = String(window.location.pathname || '');
   const isLoginOrReg = /(?:^|\/)(?:login|create-account)(?:\.html)?\/?$/i.test(pathname);
@@ -2249,7 +2251,6 @@ function guardGuestAuthPages(sdk) {
 function syncAccountNavLinks(sdk) {
   if (typeof document === 'undefined' || !sdk || typeof document.querySelectorAll !== 'function') return;
   const isAuth = Boolean(sdk.isAuthenticated());
-  const wishlistOnly = isSiteInWishlistMode(sdk._siteConfigCache);
   const target = (isAuth || sdk.mode === 'demo') ? './account.html' : './login.html';
 
   if (document.documentElement && typeof document.documentElement.setAttribute === 'function') {
@@ -2283,7 +2284,7 @@ function syncAccountNavLinks(sdk) {
   });
 
   document.querySelectorAll('[data-guest-only]').forEach((el) => {
-    toggleEl(el, !isAuth && !wishlistOnly);
+    toggleEl(el, !isAuth);
   });
 
   document.querySelectorAll('header a, footer a, .header a, .site-header a, .footer a, .site-footer a, [data-nav-root] a').forEach((link) => {
@@ -2291,11 +2292,37 @@ function syncAccountNavLinks(sdk) {
       return;
     }
     const href = (typeof link.getAttribute === 'function' && link.getAttribute('href')) || '';
+    if (link.hasAttribute?.('data-preregistration-link') || link.hasAttribute?.('data-preregistration-cta')) return;
     if (!GUEST_AUTH_HREF_RE.test(href)) return;
-    toggleEl(link, !isAuth && !wishlistOnly);
+    toggleEl(link, !isAuth);
   });
 
+  const avatar = document.querySelector?.('[data-header-avatar]');
+  if (avatar) {
+    avatar.style.display = isAuth ? 'inline-flex' : 'none';
+    const token = isAuth ? sdk.getToken() : null;
+    if (avatar.portalAvatarToken !== token) {
+      avatar.portalAvatarToken = token;
+      const image = avatar.querySelector('span');
+      image.textContent = '●';
+      avatar.removeAttribute('title');
+      if (token) {
+        sdk.getMe().then(({ client }) => {
+          if (!client || avatar.portalAvatarToken !== token) return;
+          const name = (client.display_name || client.email || '').trim();
+          image.textContent = Array.from(name)[0]?.toLocaleUpperCase() || '●';
+          if (name) avatar.title = name;
+        }).catch(() => { avatar.portalAvatarToken = undefined; });
+      }
+    }
+  }
+
   guardGuestAuthPages(sdk);
+}
+
+function showAccountSelectedPlan(host, plan) {
+  if (!host?.firstElementChild || !plan?.plan_code) return;
+  mountSelectedPlanBanner(host.firstElementChild, { plan_code: plan.plan_code, name: plan.name });
 }
 
 function initAccountTabs(root, options = {}) {
@@ -3012,9 +3039,7 @@ function mountAccountPromo(sdk, root, siteConfig) {
     || !sdk.isAuthenticated() || typeof sdk.promoApi?.apply !== 'function') return;
 
   const doc = section.ownerDocument;
-  const lang = getCurrentSiteLanguage();
-  const ui = getPortalUiMessages(lang);
-  const [title, planLabel, applyLabel, giftLabel, discountLabel, checkoutLabel] = PROMO_LABELS[lang] || PROMO_LABELS.en;
+  const promoLabels = () => PROMO_LABELS[getCurrentSiteLanguage()] || PROMO_LABELS.en;
   section.innerHTML = `
     <h3 id="account-promo-heading"></h3>
     <form class="portal-form" novalidate>
@@ -3033,18 +3058,23 @@ function mountAccountPromo(sdk, root, siteConfig) {
       <div class="portal-status" data-portal-status hidden></div>
       <button class="btn" type="button" hidden></button>
     </form>`;
-  section.querySelector('h3').textContent = title;
   const form = section.querySelector('form');
   const codeInput = form.elements.code;
   const planInput = form.elements.plan_code;
   const status = form.querySelector('[data-portal-status]');
   const submit = form.querySelector('[type="submit"]');
   const checkout = form.querySelector('[type="button"]');
-  form.querySelector('label > span').textContent = title;
   const planField = form.querySelector('[data-promo-plan]');
-  planField.querySelector('span').textContent = planLabel;
-  submit.textContent = applyLabel;
-  checkout.textContent = checkoutLabel;
+  const syncLabels = () => {
+    const [title, planLabel, applyLabel, , , checkoutLabel] = promoLabels();
+    section.querySelector('h3').textContent = title;
+    form.querySelector('label > span').textContent = title;
+    planField.querySelector('span').textContent = planLabel;
+    submit.textContent = applyLabel;
+    checkout.textContent = checkoutLabel;
+  };
+  syncLabels();
+  doc.addEventListener('languagechange', syncLabels);
 
   const plans = root.querySelectorAll('[data-account-plan-select] option');
   const paidPlans = Array.from(plans).filter((option) => option.value && option.value !== 'trial');
@@ -3071,6 +3101,8 @@ function mountAccountPromo(sdk, root, siteConfig) {
     clearPortalStatus(status);
   };
   const showError = (err) => {
+    const lang = getCurrentSiteLanguage();
+    const ui = getPortalUiMessages(lang);
     if (err?.status === 422) setFieldErrors(form, err.details);
     const messages = {
       invalid_request: ['Enter a valid promo code.', 'Введите корректный промокод.'],
@@ -3099,6 +3131,7 @@ function mountAccountPromo(sdk, root, siteConfig) {
     if (busy) return;
     clearResult();
     clearFieldErrors(form);
+    const ui = getPortalUiMessages();
     const code = codeInput.value.trim().toUpperCase();
     if (!code) {
       setFieldErrors(form, { code: [ui.validationFailed] });
@@ -3119,6 +3152,8 @@ function mountAccountPromo(sdk, root, siteConfig) {
     void withFormBusy(form, submit, async () => {
       try {
         const result = await sdk.applyPromo({ code, planCode, idempotencyKey: attempts.get(inputKey) });
+        const lang = getCurrentSiteLanguage();
+        const [, , , giftLabel, discountLabel] = promoLabels();
         if (result?.kind === 'gift_days' && Number.isInteger(result.days) && result.days > 0) {
           const duration = new Intl.NumberFormat(lang, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(result.days);
           setPortalStatus(status, giftLabel + ' · ' + duration, 'success');
@@ -3149,6 +3184,7 @@ function mountAccountPromo(sdk, root, siteConfig) {
   checkout.addEventListener('click', () => {
     if (!discount || busy) return;
     const result = discount;
+    const ui = getPortalUiMessages();
     busy = true;
     void withFormBusy(form, checkout, async () => {
       try {
@@ -4593,6 +4629,7 @@ module.exports = {
   initCheckoutReturnPolling,
   guardGuestAuthPages,
   syncAccountNavLinks,
+  showAccountSelectedPlan,
   initAccountTabs,
   savePlanSelectionHandoff,
   consumePlanSelectionHandoff,
