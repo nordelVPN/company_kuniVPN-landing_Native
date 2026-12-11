@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="kbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFA11F"/><stop offset="100%" stop-color="#E86F00"/></linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#kbg)"/>
+  <circle cx="64" cy="64" r="56" fill="none" stroke="#281505" stroke-width="5"/>
+  <polygon points="35,20 22,62 54,46" fill="#F78608" stroke="#1B0F07" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="93,20 106,62 74,46" fill="#F78608" stroke="#1B0F07" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="36,28 28,54 48,46" fill="#FF8C96"/>
+  <polygon points="92,28 100,54 80,46" fill="#FF8C96"/>
+  <ellipse cx="64" cy="70" rx="38" ry="33" fill="#F98B0A" stroke="#1B0F07" stroke-width="4"/>
+  <polygon points="64,48 51,82 77,82" fill="#FFF9F1"/>
+  <ellipse cx="64" cy="83" rx="30" ry="19" fill="#FFF9F1"/>
+  <ellipse cx="51" cy="58" rx="4.5" ry="2.8" fill="#FFF9F1"/>
+  <ellipse cx="77" cy="58" rx="4.5" ry="2.8" fill="#FFF9F1"/>
+  <path d="M42 67 Q49 59 56 67" fill="none" stroke="#1B0F07" stroke-width="4" stroke-linecap="round"/>
+  <path d="M72 67 Q79 59 86 67" fill="none" stroke="#1B0F07" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="64" cy="75" rx="6.5" ry="4.5" fill="#1B0F07"/>
+  <path d="M64 80 Q58 86 53 83 M64 80 Q70 86 75 83" fill="none" stroke="#1B0F07" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M58 84 Q64 96 70 84 Z" fill="#F24458" stroke="#1B0F07" stroke-width="2.5"/>
+</svg>
