@@ -1,5 +1,7 @@
 {
   "en": {
+    "Firefox Add-on (.zip)": "Firefox Add-on (.zip)",
+    "Browser extensions": "Browser extensions",
     "Свобода для": "Freedom for",
     "твоего": "your",
     "интернета.": "internet.",
@@ -371,6 +373,8 @@
     "Join wishlist": "Join wishlist"
   },
   "ru": {
+    "Firefox Add-on (.zip)": "Расширение для Firefox (.zip)",
+    "Browser extensions": "Расширения для браузера",
     "Свобода для": "Свобода для",
     "твоего": "твоего",
     "интернета.": "интернета.",
@@ -742,6 +746,8 @@
     "Join wishlist": "В список ожидания"
   },
   "pl": {
+    "Firefox Add-on (.zip)": "Dodatek do Firefoksa (.zip)",
+    "Browser extensions": "Rozszerzenia przeglądarki",
     "Свобода для": "Wolność dla",
     "твоего": "Twojego",
     "интернета.": "internetu.",
@@ -1113,6 +1119,8 @@
     "Join wishlist": "Dołącz do listy oczekujących"
   },
   "uk": {
+    "Firefox Add-on (.zip)": "Розширення для Firefox (.zip)",
+    "Browser extensions": "Розширення для браузера",
     "Свобода для": "Свобода для",
     "твоего": "твого",
     "интернета.": "інтернету.",
@@ -1484,6 +1492,8 @@
     "Join wishlist": "До списку очікування"
   },
   "lt": {
+    "Firefox Add-on (.zip)": "„Firefox“ plėtinys (.zip)",
+    "Browser extensions": "Naršyklės plėtiniai",
     "Свобода для": "Laisvė",
     "твоего": "tavo",
     "интернета.": "internetui.",
@@ -1855,6 +1865,8 @@
     "Join wishlist": "Į laukiančiųjų sąrašą"
   },
   "tr": {
+    "Firefox Add-on (.zip)": "Firefox eklentisi (.zip)",
+    "Browser extensions": "Tarayıcı uzantıları",
     "Свобода для": "İnternetin için",
     "твоего": "özgürlük",
     "интернета.": "burada.",
@@ -2226,6 +2238,8 @@
     "Join wishlist": "Bekleme listesine katıl"
   },
   "ro": {
+    "Firefox Add-on (.zip)": "Extensie Firefox (.zip)",
+    "Browser extensions": "Extensii pentru browser",
     "Свобода для": "Libertate pentru",
     "твоего": "internetul",
     "интернета.": "tău.",
@@ -2597,6 +2611,8 @@
     "Join wishlist": "Înscrie-te pe lista de așteptare"
   },
   "de": {
+    "Firefox Add-on (.zip)": "Firefox-Erweiterung (.zip)",
+    "Browser extensions": "Browser-Erweiterungen",
     "Свобода для": "Freiheit für",
     "твоего": "dein",
     "интернета.": "Internet.",
@@ -2968,6 +2984,8 @@
     "Join wishlist": "Zur Warteliste"
   },
   "sk": {
+    "Firefox Add-on (.zip)": "Doplnok pre Firefox (.zip)",
+    "Browser extensions": "Rozšírenia prehliadača",
     "Свобода для": "Sloboda pre",
     "твоего": "tvoj",
     "интернета.": "internet.",
@@ -3339,6 +3357,8 @@
     "Join wishlist": "Pridať sa na čakaciu listinu"
   },
   "hr": {
+    "Firefox Add-on (.zip)": "Dodatak za Firefox (.zip)",
+    "Browser extensions": "Proširenja preglednika",
     "Свобода для": "Sloboda za",
     "твоего": "tvoj",
     "интернета.": "internet.",
@@ -3710,6 +3730,8 @@
     "Join wishlist": "Pridruži se listi čekanja"
   },
   "sr": {
+    "Firefox Add-on (.zip)": "Dodatak za Firefox (.zip)",
+    "Browser extensions": "Dodaci za pregledač",
     "Свобода для": "Sloboda za",
     "твоего": "tvoj",
     "интернета.": "internet.",
@@ -4081,6 +4103,8 @@
     "Join wishlist": "Pridruži se listi čekanja"
   },
   "bg": {
+    "Firefox Add-on (.zip)": "Добавка за Firefox (.zip)",
+    "Browser extensions": "Разширения за браузър",
     "Свобода для": "Свобода за",
     "твоего": "твоя",
     "интернета.": "интернет.",
@@ -4452,6 +4476,8 @@
     "Join wishlist": "Към списъка с чакащи"
   },
   "hu": {
+    "Firefox Add-on (.zip)": "Firefox-bővítmény (.zip)",
+    "Browser extensions": "Böngészőbővítmények",
     "Свобода для": "Szabadság",
     "твоего": "a te",
     "интернета.": "internetednek.",

@@ -338,3 +338,16 @@ a,summary{min-width:44px;min-height:44px}
 [data-account-promo] :is(label, button)[hidden] {
   display: none;
 }
+
+.platform-extensions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.platform-extensions h3 {
+  width: 100%;
+  margin: 0;
+}
