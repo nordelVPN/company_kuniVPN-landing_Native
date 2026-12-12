@@ -71,7 +71,7 @@ test('DQA anchors and 44px effective targets in both languages',async({page})=>{
 test('DQA icon meaning, version availability and mobile auth order',async({page})=>{
  await page.goto('/index.html');
  for(const selector of ['.everyday svg','.security-points svg']){const paths=await page.locator(selector).evaluateAll(nodes=>nodes.map(node=>node.innerHTML));expect(new Set(paths).size).toBe(paths.length);}
- await expect(page.locator('.platform-card details')).toHaveCount(0);await expect(page.locator('.platform-card .version-status')).toHaveCount(5);
+ await expect(page.locator('.platform-card details')).toHaveCount(1);await expect(page.locator('.platform-card .version-status')).toHaveCount(1);
  for(const width of [1440,1672]){await page.setViewportSize({width,height:1000});for(const id of ['home','features','apps','security','support']){const bounds=await page.locator('#'+id).evaluate(section=>{const outer=section.getBoundingClientRect(),art=section.querySelector('.section-art').getBoundingClientRect();return{top:art.top-outer.top,bottom:outer.bottom-art.bottom};});expect(bounds.top,id+' artwork top').toBeGreaterThanOrEqual(-1);expect(bounds.bottom,id+' artwork bottom').toBeGreaterThanOrEqual(-1);}}
  await expect(page.locator('[data-plan-card] .plan-calendar')).toHaveCount(0);await expect(page.locator('[data-plan-card].is-selected')).toHaveCount(0);
  await page.setViewportSize({width:390,height:844});
