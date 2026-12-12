@@ -10,5 +10,7 @@ test-results/
 docs/qa/screenshots/
 
 # Local app installers and browser extensions
+/releases
 /releases/
+/production-baseline/releases
 /production-baseline/releases/
